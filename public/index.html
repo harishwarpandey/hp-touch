@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff8a73"><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon-192.png">
+<title>HP Touch</title>
+<style>
+:root{--bg:#f4f5fb;--card:#fff;--tx:#161a33;--mut:#6b7090;--pri:#4f46e5;--pri2:#7c3aed;--ok:#16a34a;--bad:#dc2626;--bd:#e5e7f2;--r:16px}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1226;--card:#191d3a;--tx:#eceefc;--mut:#9aa0c8;--bd:#2a2f57}}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);padding:env(safe-area-inset-top) 0 0}
+button,input,textarea,select{font:inherit;color:inherit}
+input,textarea,select{width:100%;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);outline:none;margin-bottom:10px}
+input:focus,textarea:focus{border-color:var(--pri)}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:600;cursor:pointer;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff}
+.btn.s{padding:7px 12px;font-size:13px}.btn.g{background:var(--bd);color:var(--tx)}.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}
+#app{height:100%;display:flex;flex-direction:column;max-width:760px;margin:auto}
+.auth{margin:auto;width:min(92%,380px);text-align:center;padding:20px}
+.logo{width:72px;height:72px;border-radius:22px;margin:0 auto 14px;background:linear-gradient(135deg,var(--pri),var(--pri2));display:grid;place-items:center;color:#fff;font-weight:800;font-size:26px}
+.auth h1{font-size:26px}.auth p{color:var(--mut);margin:4px 0 20px}.auth .btn{width:100%}
+.link{color:var(--pri);cursor:pointer;margin-top:14px;display:block;background:none;border:0;width:100%}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff}
+header b{flex:1;font-size:18px}header .st{font-size:12px;opacity:.85}
+main{flex:1;overflow:auto;padding:14px 14px 90px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;max-width:760px;margin:auto;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:10px 0 8px;color:var(--mut);cursor:pointer;font-size:12px;position:relative}
+nav button i{display:block;font-style:normal;font-size:20px}nav button.on{color:var(--pri);font-weight:700}
+nav .dot{position:absolute;top:6px;left:56%;background:var(--bad);color:#fff;border-radius:9px;font-size:10px;padding:1px 6px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h3{font-size:16px;margin-bottom:4px}.mut{color:var(--mut);font-size:13px}.row{display:flex;align-items:center;gap:10px}.row .grow{flex:1;min-width:0}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--bd);color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.stats div{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:12px;text-align:center}.stats b{font-size:22px;display:block;color:var(--pri)}
+.av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;display:grid;place-items:center;font-weight:700;position:relative;flex:none}
+.av.on::after{content:"";position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:var(--ok);border:2px solid var(--card)}
+.chat{display:flex;flex-direction:column;height:calc(100vh - 190px)}.msgs{flex:1;overflow:auto;padding:4px}
+.m{max-width:80%;padding:8px 12px;border-radius:16px;margin:4px 0;background:var(--card);border:1px solid var(--bd);width:fit-content}
+.m.me{margin-left:auto;background:var(--pri);color:#fff;border-color:var(--pri)}.m small{display:block;opacity:.7;font-size:11px}
+.send{display:flex;gap:8px;padding-top:8px}.send input{margin:0}
+.chips{display:flex;gap:8px;overflow:auto;padding-bottom:10px}.chips button{white-space:nowrap}
+.ov{position:fixed;inset:0;background:#0b0d1f;z-index:50;display:flex;flex-direction:column;color:#fff;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.ov[hidden]{display:none}.ov video{flex:1;width:100%;min-height:0;object-fit:cover;background:#000}
+#lv{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));width:96px;height:130px;border-radius:14px;flex:none;border:2px solid #fff3;transform:scaleX(-1)}
+.ci{position:absolute;top:calc(16px + env(safe-area-inset-top));left:16px}.ci b{font-size:18px;display:block}
+.ctl{display:flex;justify-content:center;gap:18px;padding:18px}.ctl button{width:58px;height:58px;border-radius:50%;border:0;font-size:22px;background:#fff2;color:#fff;cursor:pointer}
+.ctl button.off{background:#fff;color:#000}.ctl .end{background:var(--bad)}
+.inc{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:60;background:var(--card);border:1px solid var(--bd);box-shadow:0 10px 40px #0006;border-radius:20px;padding:14px;max-width:420px;margin:auto}
+.inc[hidden]{display:none}
+#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;z-index:70;opacity:0;transition:.25s;pointer-events:none}#toast.s{opacity:1}
+</style><style>
+:root{--pri:#ff7e6b;--pri2:#ffc96b;--tx:#2b2230}
+.btn{color:#2b1a14}.btn.ok,.btn.bad{color:#fff}.m.me{color:#2b1a14}
+body.au{background:linear-gradient(170deg,#ff8f7d,#ffd27a 38%,#fff 62%)}
+header{background:var(--card);color:var(--tx);box-shadow:0 2px 6px #0002;padding:10px 12px}header b{text-align:center;font-size:19px;font-weight:600;letter-spacing:.5px}
+.ib{border:0;background:none;font-size:24px;width:44px;height:40px;cursor:pointer;color:var(--tx);position:relative}.bd{position:absolute;top:0;right:2px;background:linear-gradient(135deg,var(--pri),var(--pri2));font:700 11px/1 system-ui;border-radius:9px;padding:3px 6px;font-style:normal;color:#2b1a14}
+@media(prefers-color-scheme:dark){:root{--tx:#eceefc}}
+nav button.on,.link{color:#f08a3c}.stats b,.mut b{color:#f08a3c}
+.auth h1{font-size:0}.auth .logo{width:92px;height:92px;border-radius:50%;font-size:34px;color:#2b1a14;box-shadow:0 8px 24px #ff7e6b55;border:3px solid #fff8}
+.auth input{border-radius:16px;padding:15px 16px;border:1.5px solid #cfc7c4;background:#fff;color:#222}.auth .btn{padding:15px;font-size:18px;border-radius:14px;box-shadow:0 8px 16px #ff7e6b66}
+.auth p{color:#6b5a55}.hn{font-size:26px;font-weight:700;color:#2b2230}
+.h{font-size:19px;font-weight:600;margin:14px 2px 10px}.pill{margin-left:auto;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#2b1a14;padding:5px 14px;border-radius:10px;font-weight:600}
+.tt{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:6px 14px;min-height:92px}.tt .row{padding:9px 0;border-bottom:1px solid var(--bd)}.tt .row:last-child{border:0}.empty{text-align:center;color:var(--mut);font-size:20px;padding:28px 0}
+.alert{margin-top:12px;border:1.5px solid #e11d48;color:#e11d48;border-radius:8px;padding:9px 12px;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tile{position:relative;border:1px solid #f1e2c8;background:#fff8ec;border-radius:16px;padding:16px 6px 10px;text-align:center;cursor:pointer;box-shadow:0 8px 10px -8px #0003;color:#2b2230}
+.tile i{display:block;font-style:normal;font-size:38px;margin:6px 0 12px}.tile span{display:block;background:#ffcf96;border-radius:9px;padding:6px 4px;font-size:14px;min-height:34px;display:flex;align-items:center;justify-content:center}
+.tile em{position:absolute;top:-9px;right:-3px;font-style:normal;font-weight:700;font-size:13px;padding:5px 9px;border-radius:9px;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#2b1a14}
+.dr{position:fixed;inset:0;background:#0007;z-index:40}.dr[hidden]{display:none}.dp{width:82%;max-width:330px;height:100%;background:var(--card);display:flex;flex-direction:column;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.pf{background:linear-gradient(135deg,var(--pri),var(--pri2));text-align:center;padding:calc(30px + env(safe-area-inset-top)) 12px 20px;color:#2b1a14}.pf b{display:block;font-size:19px;margin-top:8px}.av.big{width:84px;height:84px;font-size:34px;margin:auto;border:3px solid #fff8}
+.mn{flex:1;overflow:auto}.mn button{display:flex;gap:18px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--bd);background:none;padding:15px 18px;font-size:17px;color:var(--tx);cursor:pointer;text-align:left}.mn i{font-style:normal;width:28px;font-size:22px}
+.lg{margin:0 14px;border-radius:30px;padding:15px}
+.rc{background:linear-gradient(135deg,var(--pri),var(--pri2));border-radius:0 0 26px 26px;text-align:center;padding:18px 0 22px;margin:-14px -14px 20px;color:#2b1a14;font-size:20px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:16px}.sc{background:var(--card);border-radius:6px;box-shadow:0 2px 6px #0003;overflow:hidden;text-align:center;padding-bottom:12px}.sc div{background:#333;color:#fff;padding:7px;font-size:14px;margin-bottom:10px}
+details{margin-bottom:10px}summary{list-style:none;cursor:pointer;background:linear-gradient(90deg,var(--pri),var(--pri2));color:#2b1a14;padding:20px 16px;font-size:17px;border-radius:4px;display:flex;justify-content:space-between}summary::after{content:"⌄"}
+.sub{background:var(--card);border:1px solid var(--bd);border-radius:6px;margin-top:10px;overflow:hidden}.sub h4{background:#f3efee;color:#222;padding:12px;font-weight:500;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 12px}th{font-weight:600}td+td,th+th{width:26%}
+.bar{height:8px;border-radius:5px;background:var(--bd);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--pri2))}.bar.lo i{background:#e11d48}
+.demo{font-size:12px;text-align:center;color:var(--mut);margin:10px 0}
+img.av{object-fit:cover}.mi{display:block;max-width:100%;max-height:300px;border-radius:12px;margin:4px 0}.avw{position:relative;flex:none}.avw.on::after{content:"";position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:var(--ok);border:2px solid var(--card)}
+</style></head><body>
+<div id="app"></div>
+<div class="ov" id="call" hidden><video id="rv" autoplay playsinline></video><video id="lv" autoplay playsinline muted></video>
+<div class="ci"><b id="cn"></b><span id="cst" class="mut"></span></div>
+<div class="ctl"><button id="bm" title="Mute">🎤</button><button id="bc" title="Camera">📷</button><button class="end" id="be" title="End">📞</button></div></div>
+<div class="inc" id="inc" hidden><b id="in"></b><div class="mut" id="it"></div><div class="row" style="margin-top:10px"><button class="btn ok grow" id="ia">Accept</button><button class="btn bad grow" id="id">Decline</button></div></div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={token:null,me:null,tab:'home',online:[],users:[],courses:[],notices:[],room:'general',msgs:{},unread:0,course:null,lessons:[],ws:null,retry:0};
+try{S.token=localStorage.getItem('hp_t')}catch{}
+const av=(u,c='')=>u.photo?`<img class="av ${c}" src="${u.photo}" alt="">`:`<div class="av ${c}">${esc(u.name[0]).toUpperCase()}</div>`;
+function shrink(f,max,q){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q));URL.revokeObjectURL(i.src)};i.onerror=()=>rej(new Error('Please choose an image'));i.src=URL.createObjectURL(f)})}
+const ago=t=>new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
+function toast(m){const t=$('#toast');t.textContent=m;t.className='s';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',2600)}
+async function api(p,m='GET',b){const r=await fetch('/api'+p,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+S.token},body:b&&JSON.stringify(b)});
+ const j=await r.json().catch(()=>({}));if(r.status===401&&S.me)logout();if(!r.ok)throw new Error(j.error||'Something went wrong');return j}
+const guard=f=>async(...a)=>{try{await f(...a)}catch(e){toast(e.message)}};
+function logout(){try{localStorage.removeItem('hp_t')}catch{}S.token=null;S.me=null;S.ws&&S.ws.close();hang(false);render()}
+// ---------- auth ----------
+function authView(reg){document.body.classList.add('au');$('#app').innerHTML=`<div class="auth"><div class="logo">HP</div><div class="hn">HP Touch</div><p>Learn, chat and call — all in one place</p>
+${reg?'<input id="a_n" placeholder="Full name" autocomplete="name">':''}<input id="a_e" type="email" placeholder="Email" autocomplete="email"><input id="a_p" type="password" placeholder="Password (6+ characters)" autocomplete="${reg?'new':'current'}-password">
+<button class="btn" id="a_go">${reg?'Create account':'Sign in'}</button><button class="link" id="a_sw">${reg?'Have an account? Sign in':'New here? Create account'}</button></div>`;
+ $('#a_sw').onclick=()=>authView(!reg);
+ $('#a_go').onclick=guard(async()=>{const r=await fetch('/api/'+(reg?'register':'login'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('#a_n')?.value,email:$('#a_e').value,password:$('#a_p').value})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error);S.token=j.token;S.me=j.user;try{localStorage.setItem('hp_t',j.token)}catch{}boot()})}
+// ---------- shell ----------
+const TABS=[['dash','▦','Dashboard'],['home','📰','Happenings'],['chat','💬','Chat'],['marks','📋','View Marks']];
+const TITLE={dash:'Dashboard',home:'Happenings',chat:'Chat',marks:'View Marks',courses:'Courses',people:'People & Calls',results:'Result',attendance:'Attendance',exams:'Exams'};
+const MENU=[['courses','📚','Courses'],['attendance','🧾','Attendance'],['results','📊','Results'],['exams','📝','Exams'],['people','📞','People & Calls'],['pw','🔑','Change password']];
+const go=k=>{S.tab=k;S.course=null;if(k==='chat')S.unread=0;if(k==='home')S.nn=0;render()};
+const staff=()=>S.me.role!=='student';
+function render(){document.body.classList.remove('au');if(!S.me)return authView(false);const main=TABS.some(t=>t[0]===S.tab);
+ $('#app').innerHTML=`<header><button class="ib" id="hb">${main?'☰':'←'}</button><b>${TITLE[S.tab]}</b><button class="ib" id="bl">🔔${S.nn?`<i class="bd">${S.nn}</i>`:''}</button></header><main id="v"></main>
+ <nav>${TABS.map(([k,i,l])=>`<button data-k="${k}" class="${S.tab===k?'on':''}"><i>${i}</i>${l}${k==='chat'&&S.unread?`<span class="dot">${S.unread}</span>`:''}</button>`).join('')}</nav>
+ <div class="dr" id="dr" hidden><aside class="dp"><div class="pf"><div id="ph" style="cursor:pointer">${av(S.me,'big')}</div><input type="file" id="pf" accept="image/*" hidden><div style="font-size:12px">Tap photo to change</div><b>${esc(S.me.name)}</b><div>${esc(S.me.email)}</div><div>${S.me.role} · <span id="net">${S.ws?.readyState===1?'● online':'○ connecting…'}</span></div></div>
+ <div class="mn">${MENU.map(([k,i,l])=>`<button data-m="${k}"><i>${i}</i>${l}</button>`).join('')}</div><button class="btn lg" id="lo">LOGOUT ⎋</button></aside></div>`;
+ const dr=$('#dr');$('#hb').onclick=()=>main?dr.hidden=false:go('dash');dr.onclick=e=>{if(e.target===dr)dr.hidden=true};
+ dr.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>x.dataset.m==='pw'?chpw():go(x.dataset.m));
+ $('#ph').onclick=()=>$('#pf').click();$('#pf').onchange=guard(async e=>{const f=e.target.files[0];if(!f)return;const photo=await shrink(f,200,.8);await api('/photo','PUT',{photo});S.me.photo=photo;toast('Photo updated');render()});$('#lo').onclick=logout;$('#bl').onclick=()=>go('home');
+ document.querySelectorAll('nav button').forEach(x=>x.onclick=()=>go(x.dataset.k));view()}
+const chpw=guard(async()=>{const o=prompt('Current password');if(o==null)return;const n=prompt('New password (6+ characters)');if(n==null)return;await api('/password','POST',{old:o,next:n});toast('Password changed')});
+function view(){({dash,home,courses:coursesV,chat,people,results,marks,attendance,exams})[S.tab]($('#v'))}
+const rg=(v,max,sz,col)=>{const r=sz/2-8,C=2*Math.PI*r,m=sz/2;return `<svg width="${sz}" height="${sz}"><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="#8883" stroke-width="7"/><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C*Math.min(v/max,1)} ${C}" transform="rotate(-90 ${m} ${m})"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="${sz/5}" fill="currentColor">${v.toFixed(max===100?0:2)}${max===100?'%':''}</text></svg>`};
+async function acad(){if(!S.ac)S.ac=await api('/academics');return S.ac}
+async function dash(v){const [a,n,c]=await Promise.all([acad(),api('/notices'),api('/courses')]).catch(()=>[null,[],[]]);if(!a)return;S.notices=n;S.courses=c;
+ const pct=Math.round(a.att.reduce((x,s)=>x+s.got,0)*100/a.att.reduce((x,s)=>x+s.held,0)),mine=c.filter(x=>x.enrolled||x.tid===S.me.id).length;
+ const T=[['home','📣','Announce',n.length],['courses','🎓','Courses',mine],['attendance','📋','Attendance',pct+' %'],['results','📊','Results',a.cgpa],['marks','📝','View Marks'],['exams','🗓️','Exams',a.exams.length],['chat','💬','Chat',S.unread],['people','📞','Calls',S.online.length]];
+ v.innerHTML=`<div class="row"><h2 class="h" style="margin:0">Today's Timetable</h2><span class="pill">Your Dost</span></div><div class="tt" style="margin-top:12px">${a.timetable.length?a.timetable.map(t=>`<div class="row"><b>${t.time}</b><span class="grow">${esc(t.subject)}</span><span class="mut">${t.room}</span></div>`).join(''):'<div class="empty">No TimeTable Available</div>'}</div>
+ ${n[0]?`<div class="alert">${esc(n[0].title)}</div>`:''}<h2 class="h">Menu</h2><div class="tiles">${T.map(([k,i,l,b])=>`<div class="tile" data-t="${k}">${b?`<em>${b}</em>`:''}<i>${i}</i><span>${l}</span></div>`).join('')}</div><div class="demo">Marks, attendance, exams & timetable are demo data.</div>`;
+ v.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>go(x.dataset.t))}
+async function results(v){const a=await acad().catch(()=>null);if(!a)return;const rn=['I','II','III','IV','V'];
+ v.innerHTML=`<div class="rc">${rg(a.cgpa,10,170,'#3b82f6')}<div style="margin-top:12px">Overall Performance</div></div><div class="sg">${a.sems.map(s=>`<div class="sc"><div>Semester : ${rn[s.n-1]}</div>${rg(s.gpa,10,120,s.gpa&&s.gpa<5.5?'#e8872b':s.gpa?'#3b82f6':'#e11d48')}</div>`).join('')}</div>`}
+async function marks(v){const a=await acad().catch(()=>null);if(!a)return;
+ v.innerHTML=a.marks.map((s,i)=>`<details ${i===a.marks.length-1?'open':''}><summary>${s.title}</summary>${s.subjects.map(x=>`<div class="sub"><h4>${esc(x.name.toUpperCase())} ( <b>${x.code}</b> )</h4><table><tr><th>Type</th><th>Marks</th><th>Weightage</th></tr>${x.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}/${r[2]}</td><td>${r[3]}/${r[4]}</td></tr>`).join('')}</table></div>`).join('')}</details>`).join('')+'<div class="demo">Demo data</div>'}
+async function attendance(v){const a=await acad().catch(()=>null);if(!a)return;const H=a.att.reduce((x,s)=>x+s.held,0),G=a.att.reduce((x,s)=>x+s.got,0),P=G*100/H;
+ v.innerHTML=`<div class="rc">${rg(P,100,150,P<75?'#e11d48':'#16a34a')}<div style="margin-top:10px">Overall Attendance · ${G}/${H} classes</div></div>${a.att.map(s=>{const p=s.got*100/s.held;return `<div class="card"><div class="row"><b class="grow">${esc(s.name)}</b><b>${p.toFixed(0)}%</b></div><div class="mut">${s.code} · ${s.got}/${s.held} attended</div><div class="bar ${p<75?'lo':''}"><i style="width:${p}%"></i></div></div>`}).join('')}<div class="demo">Demo data · 75% is the usual minimum</div>`}
+async function exams(v){const a=await acad().catch(()=>null);if(!a)return;
+ v.innerHTML=a.exams.map(e=>`<div class="card row"><div class="grow"><b>${esc(e.name)}</b><div class="mut">${e.code} · ${e.type}</div></div><span class="pill" style="margin:0">${new Date(e.date).toLocaleDateString([],{day:'numeric',month:'short'})}</span></div>`).join('')+'<div class="demo">Demo data</div>'}
+// ---------- home ----------
+async function home(v){const [n,c]=await Promise.all([api('/notices'),api('/courses')]).catch(()=>[[],[]]);S.notices=n;S.courses=c;
+ v.innerHTML=`<div class="stats"><div><b>${c.filter(x=>x.enrolled||x.tid===S.me.id).length}</b><span class="mut">My courses</span></div><div><b>${S.online.length}</b><span class="mut">Online now</span></div><div><b>${n.length}</b><span class="mut">Notices</span></div></div>
+ ${staff()?`<div class="card"><h3>📢 New announcement</h3><input id="n_t" placeholder="Title"><textarea id="n_b" rows="2" placeholder="Message"></textarea><button class="btn s" id="n_go">Post to everyone</button></div>`:''}
+ <h3 style="margin:6px 4px 10px">Announcements</h3>${n.map(x=>`<div class="card"><h3>${esc(x.title)}</h3><div>${esc(x.body)}</div><div class="mut" style="margin-top:6px">${esc(x.author)} · ${ago(x.ts)}</div></div>`).join('')||'<div class="mut card">No announcements yet.</div>'}`;
+ if(staff())$('#n_go').onclick=guard(async()=>{await api('/notices','POST',{title:$('#n_t').value,body:$('#n_b').value});toast('Posted');home(v)})}
+// ---------- courses ----------
+async function coursesV(v){if(S.course)return courseDetail(v);S.courses=await api('/courses').catch(()=>[]);
+ v.innerHTML=`${staff()?`<div class="card"><h3>➕ Create course</h3><input id="c_t" placeholder="Course title"><textarea id="c_d" rows="2" placeholder="Description"></textarea><button class="btn s" id="c_go">Create</button></div>`:''}
+ ${S.courses.map(c=>`<div class="card"><div class="row"><div class="grow"><h3>${esc(c.title)}</h3><div class="mut">${esc(c.descr)}</div><div class="mut" style="margin-top:4px">👤 ${esc(c.teacher||'—')} · ${c.students} students</div></div>
+ <button class="btn s ${c.enrolled||c.tid===S.me.id?'g':''}" data-c="${c.id}">${c.enrolled||c.tid===S.me.id?'Open':'Enroll'}</button></div></div>`).join('')||'<div class="mut card">No courses yet.</div>'}`;
+ if(staff())$('#c_go').onclick=guard(async()=>{await api('/courses','POST',{title:$('#c_t').value,descr:$('#c_d').value});coursesV(v)});
+ v.querySelectorAll('[data-c]').forEach(b=>b.onclick=guard(async()=>{const c=S.courses.find(x=>x.id==b.dataset.c);if(!c.enrolled&&c.tid!==S.me.id){await api(`/courses/${c.id}/enroll`,'POST');toast('Enrolled!')}S.course=c;coursesV(v)}))}
+async function courseDetail(v){const c=S.course;S.lessons=await api(`/courses/${c.id}/lessons`).catch(e=>{toast(e.message);return[]});const own=c.tid===S.me.id||S.me.role==='admin';
+ v.innerHTML=`<button class="btn s g" id="bk">← Courses</button><div class="card" style="margin-top:10px"><h3>${esc(c.title)}</h3><div class="mut">${esc(c.descr)}</div><button class="btn s" id="cc" style="margin-top:10px">💬 Class chat</button></div>
+ ${own?`<div class="card"><h3>➕ Add lesson</h3><input id="l_t" placeholder="Lesson title"><textarea id="l_b" rows="3" placeholder="Content / notes / links"></textarea><button class="btn s" id="l_go">Publish</button></div>`:''}
+ ${S.lessons.map((l,i)=>`<div class="card"><h3>${i+1}. ${esc(l.title)}</h3><div style="white-space:pre-wrap">${esc(l.body)}</div><div class="mut" style="margin-top:6px">${ago(l.ts)}</div></div>`).join('')||'<div class="mut card">No lessons yet.</div>'}`;
+ $('#bk').onclick=()=>{S.course=null;coursesV(v)};$('#cc').onclick=()=>{S.room='c'+c.id;S.tab='chat';render()};
+ if(own)$('#l_go').onclick=guard(async()=>{await api(`/courses/${c.id}/lessons`,'POST',{title:$('#l_t').value,body:$('#l_b').value});courseDetail(v)})}
+// ---------- chat ----------
+async function chat(v){const rooms=[['general','🌐 General'],...S.courses.filter(c=>c.enrolled||c.tid===S.me.id||S.me.role==='admin').map(c=>['c'+c.id,'📚 '+c.title])];
+ if(!S.courses.length)S.courses=await api('/courses').catch(()=>[]);
+ v.innerHTML=`<div class="chips">${rooms.map(([k,l])=>`<button class="btn s ${S.room===k?'':'g'}" data-r="${k}">${esc(l)}</button>`).join('')}</div><div class="chat"><div class="msgs" id="ms"></div><div class="send"><input id="mi" placeholder="Message…" maxlength="2000"><button class="btn g" id="at">📎</button><input type="file" id="fi" accept="image/*" hidden><button class="btn" id="ms_go">Send</button></div></div>`;
+ v.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.room=b.dataset.r;chat(v)});
+ S.msgs[S.room]=await api('/messages?room='+S.room).catch(()=>[]);paintMsgs();
+ const go=()=>{const t=$('#mi').value.trim();if(!t)return;if(!wsSend({t:'chat',room:S.room,text:t}))return toast('Reconnecting… try again');$('#mi').value=''};
+ $('#ms_go').onclick=go;$('#at').onclick=()=>$('#fi').click();
+ $('#fi').onchange=guard(async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const img=await shrink(f,720,.72);if(!wsSend({t:'chat',room:S.room,text:'',img}))toast('Reconnecting… try again')});$('#mi').onkeydown=e=>e.key==='Enter'&&go()}
+function paintMsgs(){const el=$('#ms');if(!el)return;el.innerHTML=(S.msgs[S.room]||[]).map(m=>`<div class="m ${m.uid===S.me.id?'me':''}"><small>${m.uid===S.me.id?'You':esc(m.name)} · ${new Date(m.ts).toLocaleTimeString([],{timeStyle:'short'})}</small>${m.img?`<img class="mi" src="${m.img}">`:''}${esc(m.text)}</div>`).join('')||'<div class="mut" style="text-align:center;margin-top:30px">No messages yet — say hi 👋</div>';el.scrollTop=el.scrollHeight}
+// ---------- people + call buttons ----------
+async function people(v){S.users=await api('/users').catch(()=>[]);const ol=new Set(S.online);
+ v.innerHTML=S.users.map(u=>`<div class="card row"><div class="avw ${ol.has(u.id)?'on':''}">${av(u)}</div><div class="grow"><b>${esc(u.name)}</b><div class="mut">${ol.has(u.id)?'Online':'Offline'}</div></div>
+ ${S.me.role==='admin'&&u.id!==S.me.id?`<select data-u="${u.id}" style="width:auto;margin:0">${['student','teacher','admin'].map(r=>`<option ${r===u.role?'selected':''}>${r}</option>`).join('')}</select>`:`<span class="tag">${u.role}</span>`}
+ ${u.id!==S.me.id&&ol.has(u.id)?`<button class="btn s g" data-a="${u.id}" title="Audio call">📞</button><button class="btn s" data-v="${u.id}" title="Video call">🎥</button>`:''}</div>`).join('');
+ v.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>startCall(+b.dataset.a,false,b.closest('.card').querySelector('b').textContent));
+ v.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>startCall(+b.dataset.v,true,b.closest('.card').querySelector('b').textContent));
+ v.querySelectorAll('[data-u]').forEach(s=>s.onchange=guard(async()=>{await api('/users/'+s.dataset.u,'PATCH',{role:s.value});toast('Role updated')}))}
+// ---------- realtime socket (auto-reconnect) ----------
+function wsSend(o){if(S.ws?.readyState===1){S.ws.send(JSON.stringify(o));return true}return false}
+function connect(){if(!S.token||S.ws&&S.ws.readyState<2)return;const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?token='+S.token);S.ws=ws;
+ ws.onopen=()=>{S.retry=0;clearInterval(S.pi);S.pi=setInterval(()=>ws.readyState===1&&ws.send('ping'),25000);const n=$('#net');if(n)n.textContent='● online'};
+ ws.onmessage=e=>{if(e.data==='pong')return;on(JSON.parse(e.data))};
+ ws.onclose=ev=>{const n=$('#net');if(n)n.textContent='○ reconnecting…';if(S.token&&ev.code!==4001)setTimeout(connect,Math.min(1000*2**S.retry++,15000))}}
+addEventListener('online',connect);document.addEventListener('visibilitychange',()=>{if(!document.hidden)connect()});
+function on(m){if(m.t==='presence'){S.online=m.online;if(S.tab==='people')people($('#v'))}
+ else if(m.t==='chat'){(S.msgs[m.m.room]||=[]).push(m.m);if(S.tab==='chat'&&S.room===m.m.room)paintMsgs();else if(m.m.uid!==S.me.id){S.unread++;render()}}
+ else if(m.t==='notice'){S.nn=(S.nn||0)+1;toast('📢 '+m.n.title);if(S.tab==='home')home($('#v'))}
+ else if(m.t==='sig')signal(m)}
+// ---------- WebRTC calls ----------
+let pc,ls,peer=null,isCaller=false,pend=[],ice=null,video=false,ring,inv=null,tm;
+const send=(k,d,extra)=>wsSend({t:'sig',to:peer,k,d,...extra});
+async function media(v){return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:v?{width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30},facingMode:'user'}:false})}
+async function startCall(uid,v,name){if(peer)return toast('Already in a call');
+ try{ls=await media(v)}catch{return toast('Allow microphone'+(v?'/camera':'')+' access to call')}
+ peer=uid;isCaller=true;video=v;showCall(name,'Calling…');send('invite',null,{video:v});tm=setTimeout(()=>{if(pc?.connectionState!=='connected'){toast('No answer');hang(true)}},45000)}
+async function build(){if(!ice)ice=(await api('/ice')).iceServers;pc=new RTCPeerConnection({iceServers:ice,bundlePolicy:'max-bundle'});pend=[];
+ pc.onicecandidate=e=>e.candidate&&send('ice',e.candidate);
+ pc.ontrack=e=>{$('#rv').srcObject=e.streams[0]};
+ pc.oniceconnectionstatechange=()=>{const s=pc.iceConnectionState;$('#cst').textContent=({checking:'Connecting…',connected:'Connected',completed:'Connected',disconnected:'Reconnecting…',failed:'Connection lost'})[s]||s;
+  if(s==='connected'||s==='completed'){clearTimeout(tm);clearTimeout(pc._r)}
+  if((s==='disconnected'||s==='failed')&&isCaller){clearTimeout(pc._r);pc._r=setTimeout(async()=>{if(!pc||pc.iceConnectionState==='connected')return;const o=await pc.createOffer({iceRestart:true});await pc.setLocalDescription(o);send('offer',pc.localDescription)},s==='failed'?0:2500)}
+  if(s==='failed'&&!isCaller)pc._f=setTimeout(()=>pc?.iceConnectionState==='failed'&&hang(true),15000)};
+ ls.getTracks().forEach(t=>pc.addTrack(t,ls));$('#lv').srcObject=ls}
+async function signal(m){const k=m.k;
+ if(k==='invite'){if(peer){return wsSend({t:'sig',to:m.from,k:'busy'})}
+  inv=m;$('#in').textContent=m.name;$('#it').textContent=m.video?'Incoming video call…':'Incoming audio call…';$('#inc').hidden=false;try{navigator.vibrate?.([300,200,300])}catch{}
+  clearTimeout(ring);ring=setTimeout(()=>{if(inv){inv=null;$('#inc').hidden=true}},45000);return}
+ if(k==='end'&&inv&&inv.from===m.from){inv=null;$('#inc').hidden=true;clearTimeout(ring);toast('Missed call');return}
+ if(m.from!==peer)return;
+ if(k==='accept'){await build();const o=await pc.createOffer();await pc.setLocalDescription(o);send('offer',pc.localDescription)}
+ else if(k==='offer'){if(!pc)await build();await pc.setRemoteDescription(m.d);for(const c of pend)await pc.addIceCandidate(c).catch(()=>{});pend=[];const a=await pc.createAnswer();await pc.setLocalDescription(a);send('answer',pc.localDescription)}
+ else if(k==='answer'){await pc.setRemoteDescription(m.d);for(const c of pend)await pc.addIceCandidate(c).catch(()=>{});pend=[]}
+ else if(k==='ice'){if(pc?.remoteDescription)await pc.addIceCandidate(m.d).catch(()=>{});else pend.push(m.d)}
+ else if(k==='decline'||k==='busy'||k==='unavailable'||k==='end'){toast(({decline:'Call declined',busy:'User is busy',unavailable:'User is offline',end:'Call ended'})[k]);hang(false)}}
+$('#ia').onclick=guard(async()=>{const m=inv;inv=null;$('#inc').hidden=true;clearTimeout(ring);
+ try{ls=await media(m.video)}catch{wsSend({t:'sig',to:m.from,k:'decline'});return toast('Allow microphone access')}
+ peer=m.from;isCaller=false;video=m.video;showCall(m.name,'Connecting…');await build();send('accept')});
+$('#id').onclick=()=>{wsSend({t:'sig',to:inv.from,k:'decline'});inv=null;$('#inc').hidden=true;clearTimeout(ring)};
+function showCall(n,s){$('#cn').textContent=n;$('#cst').textContent=s;$('#call').hidden=false;$('#lv').style.display=video?'block':'none';$('#bc').style.display=video?'':'none';$('#bm').className='';$('#bc').className='';try{navigator.wakeLock?.request('screen').then(w=>showCall.wl=w).catch(()=>{})}catch{}}
+function hang(notify){if(notify&&peer)send('end');clearTimeout(tm);if(pc){pc.close();pc=null}ls?.getTracks().forEach(t=>t.stop());ls=null;peer=null;pend=[];$('#call').hidden=true;$('#rv').srcObject=null;try{showCall.wl?.release()}catch{}}
+$('#be').onclick=()=>hang(true);
+$('#bm').onclick=e=>{const t=ls?.getAudioTracks()[0];if(t){t.enabled=!t.enabled;e.currentTarget.className=t.enabled?'':'off'}};
+$('#bc').onclick=e=>{const t=ls?.getVideoTracks()[0];if(t){t.enabled=!t.enabled;e.currentTarget.className=t.enabled?'':'off'}};
+addEventListener('beforeunload',()=>peer&&send('end'));
+// ---------- boot ----------
+async function boot(){if(!S.token)return render();try{S.me=await api('/me')}catch{S.token=null}render();if(S.me){connect();api('/courses').then(c=>S.courses=c).catch(()=>{})}}
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+boot();
+</script></body></html>

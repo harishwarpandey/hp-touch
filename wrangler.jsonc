@@ -1,0 +1,9 @@
+{
+  "name": "hp-touch",
+  "main": "worker.js",
+  "compatibility_date": "2025-09-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/ws"] },
+  "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }],
+  "vars": { "ADMIN_EMAIL": "admin@hptouch.com", "ADMIN_PASSWORD": "Admin@12345" }
+}
